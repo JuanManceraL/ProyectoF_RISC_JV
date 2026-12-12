@@ -21,3 +21,9 @@ qdb/
 *.summary
 *.qws
 *.bak
+
+# Simulación de VHDL (GHDL u otros)
+*.cf
+*.o
+*.vcd
+*.ghw
