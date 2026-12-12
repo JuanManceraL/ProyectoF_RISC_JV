@@ -1,0 +1,23 @@
+# Carpetas generadas por Quartus
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+qdb/
+
+# Archivos temporales y de bloqueo
+*.flock
+*.rpt
+*.chg
+*.log
+*.htm
+*.eqn
+*.pin
+*.sof
+*.pof
+*.jdi
+*.smsg
+*.summary
+*.qws
+*.bak
