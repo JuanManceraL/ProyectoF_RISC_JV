@@ -33,7 +33,7 @@ package programa_pkg is
     11 => asm_M(OP_ST,   4, 1, 2),        --       ST   R4, 2(R1)      ; LEDs <- y
     12 => asm_I(OP_ADDI, 6, 6, -1),       --       ADDI R6, R6, #-1    ; contador - 1
     13 => asm_B(OP_BNE,  0, 0, -7),       --       BNE  LAZO           ; 7 - 14
-    14 => asm_B(OP_JAL,  0, 0, -14),      --       JAL  R0, INI        ; 1 - 15 (= BRA INI)
+    14 => asm_B(OP_JAL,  0, 0, -1),      --       JAL  R0, INI        ; 1 - 15 (= BRA INI)
     others => (others => '0'));
 
   -- Programa de PRUEBA DE RIESGOS (no es el de la entrega): fuerza cada caso

@@ -54,4 +54,82 @@ set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_symbol
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_signal_integrity
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_boundary_scan
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_global_assignment -name VHDL_FILE rtl/divider.vhd
+set_global_assignment -name VHDL_FILE rtl/etapa_ex.vhd
+set_global_assignment -name VHDL_FILE rtl/unidad_riesgos.vhd
+set_global_assignment -name VHDL_FILE rtl/programa_pkg.vhd
+set_global_assignment -name VHDL_FILE rtl/isa_pkg.vhd
+set_global_assignment -name VHDL_FILE rtl/etapa_if.vhd
+set_global_assignment -name VHDL_FILE rtl/etapa_id.vhd
+set_global_assignment -name VHDL_FILE rtl/banco_registros.vhd
 set_global_assignment -name BDF_FILE PF_RISC_VJ.bdf
+set_global_assignment -name VHDL_FILE rtl/nucleo_risc.vhd
+set_global_assignment -name VHDL_FILE rtl/dec_hex7seg.vhd
+set_global_assignment -name VHDL_FILE rtl/SelSalidas.vhd
+set_location_assignment PIN_P11 -to clk
+set_location_assignment PIN_B8 -to reset
+set_location_assignment PIN_F15 -to swDec[1]
+set_location_assignment PIN_B14 -to swDec[0]
+set_location_assignment PIN_A14 -to sel_R[2]
+set_location_assignment PIN_A13 -to sel_R[1]
+set_location_assignment PIN_B12 -to sel_R[0]
+set_location_assignment PIN_C12 -to sw_in[3]
+set_location_assignment PIN_D12 -to sw_in[2]
+set_location_assignment PIN_C11 -to sw_in[1]
+set_location_assignment PIN_C10 -to sw_in[0]
+set_location_assignment PIN_A9 -to causa[1]
+set_location_assignment PIN_A8 -to causa[0]
+set_location_assignment PIN_J20 -to disp1[0]
+set_location_assignment PIN_K20 -to disp1[1]
+set_location_assignment PIN_L18 -to disp1[2]
+set_location_assignment PIN_N18 -to disp1[3]
+set_location_assignment PIN_M20 -to disp1[4]
+set_location_assignment PIN_N19 -to disp1[5]
+set_location_assignment PIN_N20 -to disp1[6]
+set_location_assignment PIN_F18 -to disp2[0]
+set_location_assignment PIN_L19 -to disp1[7]
+set_location_assignment PIN_E20 -to disp2[1]
+set_location_assignment PIN_E19 -to disp2[2]
+set_location_assignment PIN_J18 -to disp2[3]
+set_location_assignment PIN_H19 -to disp2[4]
+set_location_assignment PIN_F19 -to disp2[5]
+set_location_assignment PIN_F20 -to disp2[6]
+set_location_assignment PIN_F17 -to disp2[7]
+set_location_assignment PIN_F21 -to disp3[0]
+set_location_assignment PIN_E22 -to disp3[1]
+set_location_assignment PIN_E21 -to disp3[2]
+set_location_assignment PIN_C19 -to disp3[3]
+set_location_assignment PIN_C20 -to disp3[4]
+set_location_assignment PIN_D19 -to disp3[5]
+set_location_assignment PIN_E17 -to disp3[6]
+set_location_assignment PIN_D22 -to disp3[7]
+set_location_assignment PIN_B20 -to disp4[0]
+set_location_assignment PIN_A20 -to disp4[1]
+set_location_assignment PIN_B19 -to disp4[2]
+set_location_assignment PIN_A21 -to disp4[3]
+set_location_assignment PIN_B21 -to disp4[4]
+set_location_assignment PIN_C22 -to disp4[5]
+set_location_assignment PIN_B22 -to disp4[6]
+set_location_assignment PIN_A19 -to disp4[7]
+set_location_assignment PIN_C18 -to disp5[0]
+set_location_assignment PIN_D18 -to disp5[1]
+set_location_assignment PIN_E18 -to disp5[2]
+set_location_assignment PIN_B16 -to disp5[3]
+set_location_assignment PIN_A17 -to disp5[4]
+set_location_assignment PIN_B17 -to disp5[6]
+set_location_assignment PIN_A18 -to disp5[5]
+set_location_assignment PIN_A16 -to disp5[7]
+set_location_assignment PIN_C14 -to disp6[0]
+set_location_assignment PIN_E15 -to disp6[1]
+set_location_assignment PIN_C15 -to disp6[2]
+set_location_assignment PIN_C16 -to disp6[3]
+set_location_assignment PIN_E16 -to disp6[4]
+set_location_assignment PIN_D17 -to disp6[5]
+set_location_assignment PIN_C17 -to disp6[6]
+set_location_assignment PIN_D15 -to disp6[7]
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
