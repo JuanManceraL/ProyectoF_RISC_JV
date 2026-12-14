@@ -16,6 +16,7 @@ entity nucleo_risc is
     clk      : in  std_logic;
     reset    : in  std_logic;                      -- síncrono, activo en alto
     switches : in  std_logic_vector(3 downto 0);   -- puerto de entrada F0h
+	 enter 	 : in  std_logic;
     leds     : out std_logic_vector(7 downto 0);   -- puerto de salida F2h
     -- Puertos de observación (para displays o depuración)
     idx_dbg  : in  std_logic_vector(2 downto 0);   -- selecciona R0..R7 a observar
@@ -78,6 +79,7 @@ begin
       retener     => retener_id,
       WB          => exwb,
       switches    => switches,
+		enter			=> enter,
       leds        => leds,
       IDEX        => idex,
       id_ctrl     => id_ctrl,

@@ -19,21 +19,47 @@ use work.isa_pkg.all;
 package programa_pkg is
   type rom_t is array (0 to 255) of instr32;
   constant PROGRAMA : rom_t := (
-     0 => asm_I(OP_ADDI, 1, 0, 16#F0#),   --       ADDI R1, R0, #F0h   ; base de E/S
-     1 => asm_I(OP_ADDI, 6, 0, 16#0F#),   -- INI:  ADDI R6, R0, #0Fh   ; mascara
-     2 => asm_M(OP_LD,   2, 1, 0),        --       LD   R2, 0(R1)      ; x <- switches
-     3 => asm_R(OP_AND,  2, 2, 6),        --       AND  R2, R2, R6     ; x <- SW[3:0]
-     4 => asm_I(OP_ADDI, 3, 0, 0),        --       ADDI R3, R0, #0     ; i <- 0
-     5 => asm_M(OP_LD,   4, 0, 0),        --       LD   R4, 0(R0)      ; y <- c0
-     6 => asm_I(OP_ADDI, 6, 0, 3),        --       ADDI R6, R0, #3     ; contador <- 3
-     7 => asm_M(OP_LD,   5, 3, 1),        -- LAZO: LD   R5, 1(R3)      ; R5 <- c[i+1]
-     8 => asm_I(OP_ADDI, 3, 3, 1),        --       ADDI R3, R3, #1     ; i <- i + 1
-     9 => asm_R(OP_MUL,  4, 4, 2),        --       MUL  R4, R4, R2     ; y <- y * x
-    10 => asm_R(OP_ADD,  4, 4, 5),        --       ADD  R4, R4, R5     ; y <- y + c[i]
-    11 => asm_M(OP_ST,   4, 1, 2),        --       ST   R4, 2(R1)      ; LEDs <- y
-    12 => asm_I(OP_ADDI, 6, 6, -1),       --       ADDI R6, R6, #-1    ; contador - 1
-    13 => asm_B(OP_BNE,  0, 0, -7),       --       BNE  LAZO           ; 7 - 14
-    14 => asm_B(OP_JAL,  0, 0, -1),      --       JAL  R0, INI        ; 1 - 15 (= BRA INI)
+     -- ============================================================
+	-- Fase 1: capturar c0, c1, c2, c3 y x (4 bits c/u: 0..15)
+	--         Puerto F0h: bit 15 = Enter, bits [3:0] = SW[3:0]
+	-- ============================================================
+	 0 => asm_I(OP_ADDI, 1, 0, 16#F0#),   --       ADDI R1, R0, #F0h    ; base de E/S
+	 1 => asm_I(OP_ADDI, 6, 0, 16#8000#), --       ADDI R6, R0, #8000h  ; mascara Enter (bit 15)
+	 2 => asm_I(OP_ADDI, 3, 0, 0),        --       ADDI R3, R0, #0      ; indice RAM (0..4)
+	 3 => asm_I(OP_ADDI, 7, 0, 5),        --       ADDI R7, R0, #5      ; 5 datos: c0..c3 y x
+
+	 4 => asm_M(OP_LD,   5, 1, 0),        -- ESP1: LD   R5, 0(R1)       ; lee Enter y SW[3:0]
+	 5 => asm_R(OP_AND,  2, 5, 6),        --       AND  R2, R5, R6      ; prueba bit 15 -> actualiza Z
+	 6 => asm_B(OP_BEQ,  0, 0, -3),       --       BEQ  ESP1            ; si Enter=0, espera (4 - 7)
+
+	 7 => asm_I(OP_ADDI, 4, 0, 16#0F#),   --       ADDI R4, R0, #0Fh    ; mascara SW[3:0] (0..15)
+	 8 => asm_R(OP_AND,  4, 5, 4),        --       AND  R4, R5, R4      ; R4 <- valor limpio (0..15)
+	 9 => asm_M(OP_ST,   4, 3, 0),        --       ST   R4, 0(R3)       ; RAM[R3] <- dato
+	10 => asm_M(OP_ST,   4, 1, 2),        --       ST   R4, 2(R1)       ; LEDs <- confirmacion visual
+	11 => asm_I(OP_ADDI, 3, 3, 1),        --       ADDI R3, R3, #1      ; siguiente posicion
+
+	12 => asm_M(OP_LD,   5, 1, 0),        -- ESP0: LD   R5, 0(R1)       ; lee F0h
+	13 => asm_R(OP_AND,  2, 5, 6),        --       AND  R2, R5, R6      ; prueba bit 15 -> actualiza Z
+	14 => asm_B(OP_BNE,  0, 0, -3),       --       BNE  ESP0            ; espera a soltar boton (12 - 15)
+
+	15 => asm_I(OP_ADDI, 7, 7, -1),       --       ADDI R7, R7, #-1     ; faltantes - 1 -> actualiza Z
+	16 => asm_B(OP_BNE,  0, 0, -13),      --       BNE  ESP1            ; si faltan datos, repite (4 - 17)
+
+	-- ============================================================
+	-- Fase 2: evaluar Horner con RAM[0..3] y x = RAM[4]
+	-- ============================================================
+	17 => asm_M(OP_LD,   2, 0, 4),        --       LD   R2, 4(R0)       ; x <- RAM[4]
+	18 => asm_I(OP_ADDI, 3, 0, 0),        --       ADDI R3, R0, #0      ; i <- 0
+	19 => asm_M(OP_LD,   4, 0, 0),        --       LD   R4, 0(R0)       ; y <- c0
+	20 => asm_I(OP_ADDI, 6, 0, 3),        --       ADDI R6, R0, #3      ; contador <- 3
+	21 => asm_M(OP_LD,   5, 3, 1),        -- LAZO: LD   R5, 1(R3)       ; R5 <- c[i+1]
+	22 => asm_I(OP_ADDI, 3, 3, 1),        --       ADDI R3, R3, #1      ; i <- i + 1
+	23 => asm_R(OP_MUL,  4, 4, 2),        --       MUL  R4, R4, R2      ; y <- y * x
+	24 => asm_R(OP_ADD,  4, 4, 5),        --       ADD  R4, R4, R5      ; y <- y + c[i]
+	25 => asm_M(OP_ST,   4, 1, 2),        --       ST   R4, 2(R1)       ; LEDs <- y
+	26 => asm_I(OP_ADDI, 6, 6, -1),       --       ADDI R6, R6, #-1     ; contador - 1
+	27 => asm_B(OP_BNE,  0, 0, -7),       --       BNE  LAZO            ; 21 - 28
+	28 => asm_B(OP_JAL,  0, 0, -1),       -- FIN:  JAL  R0, FIN         ; se bloquea en el resultado
     others => (others => '0'));
 
   -- Programa de PRUEBA DE RIESGOS (no es el de la entrega): fuerza cada caso
@@ -41,7 +67,7 @@ package programa_pkg is
   -- Esperado al final: R1=0010h R2=0005h R3=0005h R4=0000h R5=FFFDh R6=0006h
   --                    R7=000Eh  M[10h]=0005h  LEDs=06h
   constant PRUEBA : rom_t := (
-     0 => asm_I(OP_ADDI, 1, 0, 16#10#),   --      ADDI R1, R0, #10h
+	  0 => asm_I(OP_ADDI, 1, 0, 16#10#),   --      ADDI R1, R0, #10h
      1 => asm_M(OP_LD,   2, 1, 0),        --      LD   R2, 0(R1)    ; detencion: base R1 recien calculada
      2 => asm_I(OP_ADDI, 2, 0, 5),        --      ADDI R2, R0, #5
      3 => asm_M(OP_ST,   2, 1, 0),        --      ST   R2, 0(R1)    ; dato R2 por anticipacion

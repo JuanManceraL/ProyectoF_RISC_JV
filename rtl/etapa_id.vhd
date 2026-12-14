@@ -40,7 +40,9 @@ entity etapa_id is
     id_valido : out std_logic;
     -- observación
     idx_dbg  : in  ridx;
-    dato_dbg : out word16
+    dato_dbg : out word16;
+	 -- botón Enter (por defecto '0' para mantener compatibilidad con tb_nucleo)
+    enter    : in  std_logic := '0'
   );
 end entity;
 
@@ -88,12 +90,12 @@ begin
   dir_ef <= std_logic_vector(unsigned(rA) + unsigned(f_inm(IFID_instr)));
 
   -- ---------- Lectura de memoria / E/S (puerto de lectura) ----------
-  process (dir_ef, ram, switches, WB)
+  process (dir_ef, ram, switches, WB, enter)
     variable d : std_logic_vector(7 downto 0);
   begin
     d := dir_ef(7 downto 0);
     if es_es(d) then
-      if d = x"F0" then dato_mem <= x"000" & switches;
+      if d = x"F0" then dato_mem <= enter & "000" & x"00" & switches;
       else              dato_mem <= (others => '0');
       end if;
     elsif WB.EscMem = '1' and WB.DirW(7 downto 0) = d then
